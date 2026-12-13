@@ -166,6 +166,13 @@ impl Orbit {
         self
     }
 
+    // Look straight along the horizon, so a world-axis box's height maps
+    // directly to screen height instead of spreading across its depth.
+    pub fn level(mut self) -> Self {
+        self.pitch = 0.;
+        self
+    }
+
     // Inscribe a world-axis flight box in the fixed camera's frustum. Fit
     // height/depth first, then expand its width across the desktop.
     // Include the complete body at every corner, not just each bird's centre.

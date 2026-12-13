@@ -56,9 +56,11 @@ Rearranging, rotating, attaching, or removing an output updates the views withou
 restarting or respawning the flock. The camera keeps its original position and
 bird bodies keep their original size. The flight box fits the combined desktop's
 aspect ratio: side-by-side screens get a wide cuboid, while stacked screens get
-a taller volume. The automatic boids wallpaper uses orthographic projection,
-keeping bird size and the left/right walls consistent at every depth. Wall
-steering predicts a turning arc from each bird's speed, eases in gradually, and
+a taller volume. The automatic boids wallpaper uses a level orthographic camera,
+so the box height maps directly to screen height and bird size and walls stay
+consistent at every depth. Wall
+steering predicts a turning arc from each bird's speed and approach angle (birds
+skimming a wall can fly close to it), eases in gradually, and
 preserves speed through the turn. Faster birds start turning earlier, while
 still reaching the outer parts of the desktop. All eight corners, including the
 body radius, fit inside a small screen-edge margin. Width expands to use the available horizontal view instead
