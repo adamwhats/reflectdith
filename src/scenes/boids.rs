@@ -79,15 +79,21 @@ impl Boid {
         }
         let heading = self.velocity / speed;
         let radius = speed / WALL_TURN_RATE;
-        let margin = radius * 1.5 + WALL_CLEARANCE;
         let mut target = Vec3::ZERO;
         let mut urgency = 0_f32;
         for axis in 0..3 {
             let mut normal = Vec3::ZERO;
             normal[axis] = self.position[axis].signum();
-            if heading.dot(normal) <= -0.25 {
+            // Birds heading away from a wall ignore it. A turning arc reaches
+            // radius * (1 - cos) further towards the wall, so shallow approaches
+            // can fly much closer than head-on ones before they start turning
+            let closing = heading.dot(normal);
+            if closing <= -0.25 {
                 continue;
             }
+            let closing = closing.max(0.);
+            let reach = radius * (1. - (1. - closing * closing).sqrt());
+            let margin = reach * 1.5 + radius * 0.5 + WALL_CLEARANCE;
             let gap = half_extent[axis] - self.position[axis].abs();
             let t = ((margin - gap) / (radius * 0.5)).clamp(0., 1.);
             let weight = t * t * (3. - 2. * t);
@@ -449,7 +455,7 @@ impl Scene for Boids {
     }
 
     fn fit_wallpaper(&mut self, orbit: Orbit, aspect: f32) -> Orbit {
-        let orbit = orbit.orthographic();
+        let orbit = orbit.orthographic().level();
         let extent = orbit.visible_box(aspect, BOID_LENGTH.max(BOID_RADIUS));
         if !extent.is_finite() || extent.min_element() <= 0. || extent.abs_diff_eq(self.half_extent, 1e-5) {
             return orbit;
@@ -659,7 +665,7 @@ mod layout_tests {
         let mut flock = Boids::new(&device, 8);
         flock.boids[0].trail = [flock.boids[0].position * 0.5].into();
         let before = flock.boids.clone();
-        let orbit = flock.default_orbit().orthographic();
+        let orbit = flock.default_orbit().orthographic().level();
         let wide = orbit.visible_box(32. / 9., BOID_LENGTH);
         let ratio = wide / flock.half_extent;
         flock.fit_wallpaper(orbit, 32. / 9.);
